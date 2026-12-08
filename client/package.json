@@ -60,7 +60,7 @@
 		"tmp": "^0.2.7",
 		"ts-loader": "^9.6.2",
 		"tsx": "^4.23.15",
-		"typescript": "^7.0.2",
+		"typescript": "^5.9.3",
 		"unused-filename": "^4.0.1",
 		"vs-verification-toolbox": "git+https://github.com/viperproject/vs-verification-toolbox.git",
 		"vscode-languageclient": "^12.0.0",
