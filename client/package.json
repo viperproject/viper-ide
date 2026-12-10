@@ -162,6 +162,12 @@
 				"icon": "$(discard)"
 			},
 			{
+				"command": "viper.debugUndo",
+				"title": "undo the last change to the proof obligation",
+				"category": "Viper",
+				"icon": "$(undo)"
+			},
+			{
 				"command": "viper.debugAddAssumption",
 				"title": "prove and add an assumption",
 				"category": "Viper"
@@ -246,6 +252,12 @@
 				"title": "show the proof obligation as text",
 				"category": "Viper",
 				"icon": "$(output)"
+			},
+			{
+				"command": "viper.debugExportSession",
+				"title": "export the debug session as Viper code at the stop location",
+				"category": "Viper",
+				"icon": "$(export)"
 			}
 		],
 		"menus": {
@@ -302,6 +314,11 @@
 				},
 				{
 					"command": "viper.debugReset",
+					"when": "inDebugMode && debugType == 'viper'",
+					"group": "Viper"
+				},
+				{
+					"command": "viper.debugUndo",
 					"when": "inDebugMode && debugType == 'viper'",
 					"group": "Viper"
 				},
@@ -389,6 +406,11 @@
 					"command": "viper.debugShowText",
 					"when": "inDebugMode && debugType == 'viper'",
 					"group": "Viper"
+				},
+				{
+					"command": "viper.debugExportSession",
+					"when": "inDebugMode && debugType == 'viper'",
+					"group": "Viper"
 				}
 			],
 			"debug/toolBar": [
@@ -398,6 +420,10 @@
 				},
 				{
 					"command": "viper.debugReset",
+					"when": "debugType == 'viper'"
+				},
+				{
+					"command": "viper.debugUndo",
 					"when": "debugType == 'viper'"
 				}
 			],

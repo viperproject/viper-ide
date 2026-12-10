@@ -12,9 +12,11 @@ const require = createRequire(import.meta.url);
 const vscode = require('vscode') as typeof import('vscode');
 
 import { State } from '../ExtensionState.js';
+import { DEBUG_TYPE } from './ViperDebugAdapter.js';
 
 /**
- * Offers "Debug this verification error" as a quick fix on Viper's verification errors.
+ * Offers "Debug this verification error" as a quick fix on Viper's verification errors, and - while a debug
+ * session is paused in this file - "Insert the exported debug session here" at the cursor.
  *
  * ViperServer answers `textDocument/codeAction` with an empty list, so providing code actions on the client
  * does not conflict with the language server.
@@ -41,7 +43,7 @@ export class DebugCodeActionProvider implements CodeActionProvider {
 
         // The debug session shows the counterexample of the error, too, if the setting
         // `viper.debugger.counterexample` is enabled.
-        return errors.map(diagnostic => {
+        const actions = errors.map(diagnostic => {
             const debugAction = new vscode.CodeAction('Debug this verification error', vscode.CodeActionKind.QuickFix);
             debugAction.diagnostics = [diagnostic];
             debugAction.command = {
@@ -51,5 +53,13 @@ export class DebugCodeActionProvider implements CodeActionProvider {
             };
             return debugAction;
         });
+
+        const session = vscode.debug.activeDebugSession;
+        if (session?.type === DEBUG_TYPE && session.configuration.uri === document.uri.toString()) {
+            const exportAction = new vscode.CodeAction('Export the debug session as Viper code here', vscode.CodeActionKind.QuickFix);
+            exportAction.command = { command: 'viper.debugExportSession', title: exportAction.title };
+            actions.push(exportAction);
+        }
+        return actions;
     }
 }

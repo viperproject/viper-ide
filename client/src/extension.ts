@@ -342,6 +342,8 @@ function registerDebuggerHandlers(context: ExtensionContext, location: Location)
             (uri?: Uri, position?: VscodePosition, message?: string) => commands.debugError(uri, position, message)),
         vscode.commands.registerCommand('viper.debugProve', () => commands.prove()),
         vscode.commands.registerCommand('viper.debugReset', () => commands.reset()),
+        vscode.commands.registerCommand('viper.debugUndo', () => commands.undo()),
+        vscode.commands.registerCommand('viper.debugExportSession', () => commands.exportSession()),
         vscode.commands.registerCommand('viper.debugAddAssumption', () => commands.addAssumption(false)),
         vscode.commands.registerCommand('viper.debugAddFreeAssumption', () => commands.addAssumption(true)),
         vscode.commands.registerCommand('viper.debugRemoveAssumption',

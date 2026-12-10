@@ -97,6 +97,26 @@ suite('Verification debugger', () => {
             `expected the added assumptions, got: ${JSON.stringify(added)}`);
     });
 
+    test('Undoes an added assumption', async function() {
+        this.timeout(120000);
+        const { session, threadId } = await debugFirstError();
+        const assumptionsBefore = await assumptionsOf(session, threadId);
+
+        const added = await session.customRequest('viperCommand', { command: ':assume i > 3' }) as { ok: boolean };
+        assert(added.ok, 'adding the assumption failed');
+
+        const undone = await session.customRequest('viperCommand', { command: ':undo' }) as { ok: boolean; message: string };
+        assert(undone.ok, `undoing the assumption failed: ${undone.message}`);
+        assert(/Undid 'assume i > 3'/.test(undone.message), `expected the undone command to be named, got: ${undone.message}`);
+
+        const assumptionsAfter = await assumptionsOf(session, threadId);
+        assert.deepStrictEqual(assumptionsAfter.map(v => v.name), assumptionsBefore.map(v => v.name),
+            'undoing the assumption should restore the original assumptions');
+
+        const undoneAgain = await session.customRequest('viperCommand', { command: ':undo' }) as { ok: boolean; message: string };
+        assert(!undoneAgain.ok, 'there should be nothing left to undo');
+    });
+
     test('Shows a counterexample that follows added assumptions', async function() {
         this.timeout(120000);
         const { session, threadId } = await debugFirstError();

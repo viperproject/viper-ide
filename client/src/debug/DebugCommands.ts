@@ -35,6 +35,12 @@ export interface DebugPrintConfig {
 export type BooleanPrintConfigField =
     'printInternal' | 'printAxioms' | 'printInternalTermRepresentation' | 'printOldHeaps';
 
+/** The response of the custom `viperExportSession` request: exactly one of `code`/`error` is set. */
+export interface ExportSessionResponse {
+    code?: string;
+    error?: string;
+}
+
 /** What VS Code passes to a command contributed to `debug/variables/context`. */
 interface VariableContext {
     variable?: { name: string; value: string; evaluateName?: string };
@@ -85,6 +91,61 @@ export class DebugCommands {
 
     public async reset(): Promise<void> {
         await this.run(':reset');
+    }
+
+    public async undo(): Promise<void> {
+        await this.run(':undo');
+    }
+
+    /**
+     * Exports the session as Viper code (see `viperExportSession`) and inserts it right before the statement the
+     * verification stopped at - the one the current stack frame points to, whether that is a verification error
+     * or a breakpoint. The debugged file is made writable for the edit, then read-only again, same as while the
+     * session runs.
+     */
+    public async exportSession(): Promise<void> {
+        const session = this.session;
+        if (!session) return this.noSession();
+        const response = await this.request<ExportSessionResponse>(session, 'viperExportSession', {});
+        if (!response) return;
+        if (response.error) {
+            Log.hint(response.error, 'Viper');
+            return;
+        }
+        if (!response.code) return;
+        const location = await this.currentLocation(session);
+        if (!location) {
+            Log.hint('Could not determine where the verification stopped, so there is nowhere to insert the code.', 'Viper');
+            return;
+        }
+        await this.insertAt(location.uri, location.position, response.code);
+    }
+
+    /** The source location of the currently focused stack frame, e.g. where the verification is stopped. */
+    private async currentLocation(session: DebugSession): Promise<{ uri: Uri; position: Position } | undefined> {
+        const stackItem = vscode.debug.activeStackItem;
+        const threadId = stackItem && 'threadId' in stackItem ? stackItem.threadId : undefined;
+        if (threadId === undefined) return undefined;
+        const { stackFrames } = await session.customRequest('stackTrace', { threadId }) as
+            { stackFrames: { line: number; column: number; source?: { path?: string } }[] };
+        const path = stackFrames[0]?.source?.path;
+        if (!path) return undefined;
+        // DAP positions are 1-based.
+        return { uri: vscode.Uri.file(path), position: new vscode.Position(stackFrames[0].line - 1, stackFrames[0].column - 1) };
+    }
+
+    /** Inserts `code` right before `position`'s line, indented to match it, lifting the debugged file's read-only protection. */
+    private async insertAt(uri: Uri, position: Position, code: string): Promise<void> {
+        const document = await vscode.workspace.openTextDocument(uri);
+        const editor = await vscode.window.showTextDocument(document, { preserveFocus: false });
+        const indent = document.lineAt(position.line).text.match(/^\s*/)?.[0] ?? '';
+        const indentedCode = code.split('\n').map(line => indent + line).join('\n') + '\n';
+        await vscode.commands.executeCommand('workbench.action.files.resetActiveEditorReadonlyInSession');
+        try {
+            await editor.edit(editBuilder => editBuilder.insert(new vscode.Position(position.line, 0), indentedCode));
+        } finally {
+            await vscode.commands.executeCommand('workbench.action.files.setActiveEditorReadonlyInSession');
+        }
     }
 
     public async addAssumption(free: boolean): Promise<void> {
