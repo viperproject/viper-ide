@@ -30,6 +30,7 @@ export interface DebugPrintConfig {
     printAxioms: boolean;
     printInternalTermRepresentation: boolean;
     printOldHeaps: boolean;
+    filterIdentifier?: string;
 }
 
 export type BooleanPrintConfigField =
@@ -273,6 +274,32 @@ export class DebugCommands {
         });
         if (value === undefined) return;
         await this.request<DebugCommandResponse>(session, 'viperSetPrintConfig', { hierarchyLevel: Number(value.trim()) });
+    }
+
+    /** Asks for an identifier to filter the Assumptions, Heap and Store scopes by, or clears the filter. */
+    public async setFilter(): Promise<void> {
+        const session = this.session;
+        if (!session) return this.noSession();
+        const config = await this.request<DebugPrintConfig>(session, 'viperGetPrintConfig', {});
+        const identifier = await vscode.window.showInputBox({
+            prompt: 'Only show assumptions, heap chunks and store entries mentioning this identifier; empty to show everything',
+            placeHolder: 'a variable or function name, e.g. x (matches x, x@3 and x.f, but not max)',
+            value: config?.filterIdentifier ?? '',
+        });
+        if (identifier === undefined) return;
+        await this.request<DebugCommandResponse>(session, 'viperSetPrintConfig', { filterIdentifier: identifier.trim() });
+    }
+
+    /** Filters by the identifier of the Store variable the user right-clicked on in the Variables view. */
+    public async filterByVariable(context?: VariableContext): Promise<void> {
+        const session = this.session;
+        if (!session) return this.noSession();
+        const name = context?.variable?.name;
+        if (!name) {
+            Log.hint('Only a Store variable can be used to filter by its identifier.', 'Viper');
+            return;
+        }
+        await this.request<DebugCommandResponse>(session, 'viperSetPrintConfig', { filterIdentifier: name });
     }
 
     /** Shows the proof obligation (and its counterexample) as the command line debugger prints it. */

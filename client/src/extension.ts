@@ -366,6 +366,9 @@ function registerDebuggerHandlers(context: ExtensionContext, location: Location)
         vscode.commands.registerCommand('viper.debugToggleTerms',
             () => commands.toggle('printInternalTermRepresentation')),
         vscode.commands.registerCommand('viper.debugSetHierarchyLevel', () => commands.setHierarchyLevel()),
+        vscode.commands.registerCommand('viper.debugSetFilter', () => commands.setFilter()),
+        vscode.commands.registerCommand('viper.debugFilterByVariable',
+            (variable?: Parameters<DebugCommands['filterByVariable']>[0]) => commands.filterByVariable(variable)),
         vscode.commands.registerCommand('viper.debugShowText', () => commands.showText()),
     );
 }

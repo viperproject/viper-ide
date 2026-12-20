@@ -248,6 +248,17 @@
 				"category": "Viper"
 			},
 			{
+				"command": "viper.debugSetFilter",
+				"title": "filter assumptions, heap and store by identifier",
+				"category": "Viper",
+				"icon": "$(filter)"
+			},
+			{
+				"command": "viper.debugFilterByVariable",
+				"title": "filter by this identifier",
+				"category": "Viper"
+			},
+			{
 				"command": "viper.debugShowText",
 				"title": "show the proof obligation as text",
 				"category": "Viper",
@@ -425,6 +436,10 @@
 				{
 					"command": "viper.debugUndo",
 					"when": "debugType == 'viper'"
+				},
+				{
+					"command": "viper.debugSetFilter",
+					"when": "debugType == 'viper'"
 				}
 			],
 			"debug/variables/context": [
@@ -451,6 +466,11 @@
 				{
 					"command": "viper.debugUnfoldChunk",
 					"when": "debugType == 'viper' && debugProtocolVariableMenuContext == 'predicate'",
+					"group": "viper@1"
+				},
+				{
+					"command": "viper.debugFilterByVariable",
+					"when": "debugType == 'viper' && debugProtocolVariableMenuContext == 'storeEntry'",
 					"group": "viper@1"
 				},
 				{
