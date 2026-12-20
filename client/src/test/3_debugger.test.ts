@@ -81,7 +81,7 @@ suite('Verification debugger', () => {
         const { session, threadId } = await debugFirstError();
         const assumptionsBefore = await assumptionsOf(session, threadId);
 
-        const response = await session.customRequest('viperCommand', { command: ':assume i > 3' }) as { ok: boolean };
+        const response = await session.customRequest('viperCommand', { command: ':inhale i > 3' }) as { ok: boolean };
         assert(response.ok, 'adding the assumption failed');
         assert(sentMessages.some(m => m.event === 'invalidated'), 'the variables should have been invalidated');
 
@@ -93,7 +93,7 @@ suite('Verification debugger', () => {
         const namesBefore = new Set(assumptionsBefore.map(v => v.name));
         const added = assumptionsAfter.filter(v => !namesBefore.has(v.name));
         assert(added.length > 0 && added.every(v =>
-            /^\[\d+\]$/.test(v.name) && v.value.startsWith('✎ ') && v.type === 'added by: assume i > 3'),
+            /^\[\d+\]$/.test(v.name) && v.value.startsWith('✎ ') && v.type === 'added by: inhale i > 3'),
             `expected the added assumptions, got: ${JSON.stringify(added)}`);
     });
 
@@ -102,7 +102,7 @@ suite('Verification debugger', () => {
         const { session, threadId } = await debugFirstError();
         const assumptionsBefore = await assumptionsOf(session, threadId);
 
-        const added = await session.customRequest('viperCommand', { command: ':assume i > 3' }) as { ok: boolean };
+        const added = await session.customRequest('viperCommand', { command: ':inhale i > 3' }) as { ok: boolean };
         assert(added.ok, 'adding the assumption failed');
 
         const undone = await session.customRequest('viperCommand', { command: ':undo' }) as { ok: boolean; message: string };
@@ -131,7 +131,7 @@ suite('Verification debugger', () => {
         };
         assert((await valuesOfI()).length > 0, 'the counterexample should contain a value for i');
 
-        await session.customRequest('viperCommand', { command: ':assume i == 4' });
+        await session.customRequest('viperCommand', { command: ':inhale i == 4' });
         await session.customRequest('viperCommand', { command: ':prove' });
         assert((await valuesOfI()).includes('4'), 'the counterexample should satisfy the added assumption');
     });
@@ -326,11 +326,11 @@ suite('Verification debugger', () => {
         assert.strictEqual(proveAgain.proved, false, 'x.f cannot be read without its chunk');
 
         // An assumption with permissions adds the chunk back, marked as added by it.
-        const assumed = await session.customRequest('viperCommand', { command: ':assume acc(x@1.f)' }) as { ok: boolean };
+        const assumed = await session.customRequest('viperCommand', { command: ':inhale acc(x@1.f)' }) as { ok: boolean };
         assert(assumed.ok, 'assuming acc(x@1.f) failed');
         const heapAfterAssume = await heapNow();
         const assumedField = heapAfterAssume.find(v => v.value.includes('acc(x@1.f'));
-        assert(assumedField && assumedField.type === 'added by: assume acc(x@1.f, write)',
+        assert(assumedField && assumedField.type === 'added by: inhale acc(x@1.f, write)',
             `expected the assumed chunk of x.f, got: ${JSON.stringify(heapAfterAssume)}`);
         const proveAfterAssume = await session.customRequest('viperCommand', { command: ':prove' }) as { proved?: boolean };
         assert.strictEqual(proveAfterAssume.proved, true, 'x.f can be read with the assumed permission');

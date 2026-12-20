@@ -155,7 +155,7 @@ export class DebugCommands {
             placeHolder: 'a Viper assertion, e.g. x.f > 0 or acc(x.f) && x.f > 0',
         });
         if (!expression) return;
-        await this.run(`${free ? ':assume' : ':assert'} ${expression}`, !free);
+        await this.run(`${free ? ':inhale' : ':assert'} ${expression}`, !free);
     }
 
     /** Removes the assumption the user right-clicked on in the Variables view. */
